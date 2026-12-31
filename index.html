@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão de Rendas</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f6f62">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#22201c;--mute:#6f6a62;--line:#e4ded4;--acc:#2f6f62;--acc2:#e8f1ee;--red:#b3402e;--red2:#fbeae6;--green:#2e7d4f;--green2:#e6f4ec;--amb:#8a5f00;--amb2:#fff1d6}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--card:#25231f;--ink:#ece7de;--mute:#a69f93;--line:#3a3731;--acc:#6cc2ad;--acc2:#23362f;--red:#f08a74;--red2:#3b2420;--green:#7fd19f;--green2:#1f3328;--amb:#f0c060;--amb2:#3a2f14}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100%}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{max-width:900px;margin:0 auto;padding:10px 16px 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h1{font-size:17px;margin:0}
+.mesnav{display:flex;align-items:center;gap:6px}.mesnav b{min-width:140px;text-align:center}
+nav{max-width:900px;margin:0 auto;padding:0 16px;display:flex;gap:4px}
+nav button{border:0;background:none;padding:9px 12px;border-bottom:3px solid transparent;cursor:pointer;color:var(--mute);font-weight:600}
+nav button.on{color:var(--ink);border-color:var(--acc)}
+nav svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:900px;margin:0 auto;padding:16px}
+.btn,label.btn{display:inline-block;border:1px solid var(--line);background:var(--card);padding:6px 11px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--card)}
+label.btn:focus-within{outline:2px solid var(--acc)}
+label.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.kpis .card{margin:0;padding:10px 12px}
+.l{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.v{font-size:21px;font-weight:700}
+h2{font-size:16px;margin:20px 0 8px}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.let{display:inline-block;min-width:24px;text-align:center;font-weight:700;font-size:13px;border-radius:6px;background:var(--acc2);color:var(--acc);padding:1px 6px;margin-right:8px}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;background:var(--line);color:var(--mute)}
+.tag.ok{background:var(--green2);color:var(--green)}.tag.warn{background:var(--amb2);color:var(--amb)}.tag.bad{background:var(--red2);color:var(--red)}
+.red{color:var(--red)}.green{color:var(--green)}
+.lin{padding:10px 0;border-bottom:1px solid var(--line)}.lin:last-child{border:0;padding-bottom:0}.lin:first-child{padding-top:0}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px}.form label{font-size:13px;color:var(--mute)}.form input{display:block}
+.form input[type=number]{width:110px}
+.docs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.doc{display:flex;gap:8px;align-items:center;font-size:14px}.doc>span:first-child{width:92px;flex:none}.doc .nome{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}th{font-size:12px;color:var(--mute)}
+td:first-child,th:first-child{text-align:left}
+footer{max-width:900px;margin:0 auto;padding:10px 16px 30px;color:var(--mute);font-size:13px}
+textarea{width:100%;font:inherit;font-size:15px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px}
+.subs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.subs button{position:relative;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 2px;cursor:pointer;font-size:12px;color:var(--mute);line-height:1.3;min-width:0}
+.subs b{display:block;font-size:17px}
+.subs button.on{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.ponto{position:absolute;top:5px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+#ver{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px;z-index:9}
+#ver img,#ver canvas{max-width:100%;display:block;margin:12px auto}
+@media (max-width:640px){
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:4px}
+ nav button{border:0;border-radius:10px;padding:5px 0;font-size:12px}
+ nav svg{display:block;width:22px;height:22px;margin:0 auto 3px}
+ nav button.on{background:var(--acc2);color:var(--acc)}
+ footer{padding-bottom:90px}
+ .kpis .card{padding:8px}.l{font-size:10px;letter-spacing:0}.v{font-size:18px}
+}
+.dado{display:flex;align-items:center;gap:8px;padding:3px 0;min-height:34px}.dado>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.dado svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+a.btn{text-decoration:none;color:var(--ink)}
+.pessoa label{display:block;font-size:13px;color:var(--mute);margin-top:6px}.pessoa input{display:block;width:100%}
+[hidden]{display:none!important}
+.porta{max-width:420px;margin:12vh auto 0;text-align:center}.porta .btn{font-size:16px;padding:10px 18px}
+#est{font-size:12px;color:var(--mute);font-weight:400;margin-left:8px}
+select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 8px;display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd"><h1>Gestão de Rendas<span id="est" role="status"></span></h1>
+    <div class="mesnav" id="mesnav"><button class="btn" data-mes="-1" aria-label="Mês anterior">‹</button><b id="mestit"></b><button class="btn" data-mes="1" aria-label="Mês seguinte">›</button></div></div>
+  <nav id="nav"></nav>
+</header>
+<div id="ver" hidden><button id="fechar">Fechar</button><div id="verc"></div></div>
+<main>
+  <div id="view"></div>
+</main>
+<footer id="pe" hidden>Conta: <b id="quem"></b>. Os dados ficam no teu Firebase.<br>
+<div class="form"><button class="btn" data-copia="1">Guardar cópia</button>
+<label class="btn">Repor cópia<input type="file" accept=".json,application/json" id="reporc"></label>
+<label class="btn">Importar dados<input type="file" accept=".json,application/json" id="imp"></label>
+<button class="btn" data-sair="1">Sair</button></div>
+<div id="impmsg" role="status"></div>
+<div style="margin-top:8px">v0.7</div></footer>
+<script>
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const INICIO='2027-01';
+/* Estado vazio. Os dados verdadeiros nunca estão neste ficheiro: ficam só no Firebase. */
+const vazio=()=>({esp:[['b','1.º Dto B'],['a','1.º Dto A (Canto)'],['c','Loja pequena'],['d','Loja grande']].map(([id,nome])=>({id,nome,inq:'',dia:8,antes:false,hist:[],aviso:'',pessoas:[]})),pag:[],nid:1,anx:{}});
+const diaHoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S=vazio(),HOJE=diaHoje();
+let tab='Início',mes=HOJE.slice(0,7)<INICIO?INICIO:HOJE.slice(0,7),ano=Math.max(2027,+HOJE.slice(0,4)),aberto=null;
+
+/* ---------- Firebase ----------
+   app/estado: todos os dados, em texto JSON, com um número de versão (rev).
+   anexos/<id>-<n>: ficheiros em pedaços, porque cada documento só aceita até 1 MB.
+   Quem pode entrar é decidido pelas regras de segurança do Firebase. */
+let fs=null,entrada='a verificar',erroEntrada='',eu=null,ligada=false;
+let rev=0,ultimo='',sujo=false,ocupado=false,servidorOk=false,snapPend=null,lixo=[],aEnviar=false,falhou=false;
+const MSG_ENTRADA={'auth/network-request-failed':'Sem ligação à internet. Tenta de novo.','auth/unauthorized-domain':'Este endereço ainda não está autorizado no Firebase.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Autoriza janelas deste site e tenta de novo.','auth/web-storage-unsupported':'Este navegador não deixa guardar a sessão. Desliga a navegação privada.'};
+async function entrar(){
+ erroEntrada='';const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+ try{await firebase.auth().signInWithPopup(p)}catch(e){const c=e&&e.code;
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+  erroEntrada=MSG_ENTRADA[c]||'Não foi possível entrar ('+(c||'erro')+').';draw()}}
+async function sair(){
+ try{await firebase.auth().signOut()}catch(e){}
+ try{await fs.terminate();await fs.clearPersistence()}catch(e){}
+ location.reload()}
+async function ligar(){
+ if(!window.firebase||!window.FIREBASE_CONFIG){entrada='sem rede';draw();return}
+ firebase.initializeApp(window.FIREBASE_CONFIG);fs=firebase.firestore();
+ try{fs.settings({experimentalForceLongPolling:true,merge:true})}catch(e){}
+ try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+ firebase.auth().onAuthStateChanged(u=>{
+  eu=u;
+  if(!u){if(ligada){location.reload();return}entrada='entrar';draw();return}
+  if(ligada)return;ligada=true;entrada='a verificar';draw();
+  fs.doc('app/estado').onSnapshot({includeMetadataChanges:true},receber,e=>{
+   if(e&&e.code==='permission-denied')entrada='sem acesso';else{falhou=true;alerta('Perdi a ligação ao Firebase. Fecha e volta a abrir a app.')}
+   draw()});
+ })}
+function receber(s){
+ if(!s.metadata.fromCache)servidorOk=true;
+ if(!s.exists){
+  if(s.metadata.fromCache)return; /* ainda não se sabe se há dados: espera pelo servidor */
+  if(entrada!=='ok'){S=vazio();rev=0;ultimo=JSON.stringify(S);entrada='ok';draw()}
+  return}
+ if(ocupado||sujo){snapPend=s;return}
+ const d=s.data();
+ if(entrada!=='ok'||d.rev!==rev)aplicar(d);else mostraLig();
+}
+function aplicar(d){
+ if(entrada==='ok'&&editP)lerP();
+ S=JSON.parse(d.j);rev=d.rev;ultimo=d.j;normaliza();entrada='ok';redesenha()}
+let pend=false;
+function redesenha(){const a=document.activeElement;
+ if(a&&$('#view').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pend=true;mostraLig();return}
+ pend=false;if(editP)lerP();draw()}
+document.addEventListener('focusout',()=>{if(pend)setTimeout(redesenha,60)});
+const copiaS=()=>{S=JSON.parse(ultimo);normaliza();lixo=[]};
+function podeGravar(){
+ if(entrada==='ok'&&servidorOk&&navigator.onLine&&!falhou)return true;
+ alerta('Sem ligação à internet: podes ver, mas não alterar.');return false}
+function save(){
+ if(JSON.stringify(S)===ultimo)return;
+ if(!podeGravar()){if(!ocupado)copiaS();return}
+ sujo=true;gravar()}
+async function gravar(){
+ if(ocupado)return;ocupado=true;mostraLig();
+ const r=fs.doc('app/estado');
+ while(sujo){
+  sujo=false;const j=JSON.stringify(S),apagar=lixo;lixo=[];
+  const marca=uid();
+  try{
+   if(j.length>900000)throw{code:'cheio'};
+   await fs.runTransaction(async tx=>{const s=await tx.get(r),d=s.exists?s.data():{rev:0};
+    if(d.marca===marca)return; /* esta gravação já tinha chegado */
+    if(d.rev!==rev)throw{code:'conflito'};
+    tx.set(r,{j,rev:rev+1,marca,em:firebase.firestore.FieldValue.serverTimestamp()})});
+   rev++;ultimo=j;apagar.forEach(apagarPartes);
+  }catch(e){
+   sujo=false;
+   if(e&&e.code==='conflito'){
+    try{const d=(await r.get({source:'server'})).data();ultimo=d.j;rev=d.rev}catch(x){}
+    copiaS();alerta('Os dados tinham mudado noutro aparelho. Já estão atualizados: repete a última alteração.')}
+   else{copiaS();alerta(e&&e.code==='cheio'?'Há dados a mais para guardar.':'Não consegui guardar. A última alteração foi desfeita. Verifica a internet e tenta de novo.')}
+   draw();
+  }}
+ ocupado=false;
+ const s=snapPend;snapPend=null;
+ if(s&&s.exists&&s.data().rev>rev)aplicar(s.data());
+ mostraLig()}
+function mostraLig(){const x=$('#est');if(!x)return;
+ x.textContent=entrada!=='ok'?'':!navigator.onLine||!servidorOk?'Sem internet':ocupado?'A guardar…':'✓ Guardado'}
+addEventListener('online',mostraLig);addEventListener('offline',mostraLig);
+addEventListener('beforeunload',e=>{if(ocupado||sujo||aEnviar)e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{const h=diaHoje();if(!document.hidden&&h!==HOJE){HOJE=h;redesenha()}});
+
+/* ---------- ficheiros ---------- */
+const PEDACO=700000,MAXF=10*1024*1024,LIVRE=700*1024*1024;
+const mem=new Map();
+const uid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const paraB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(f)});
+function deB64(b,t){const x=atob(b),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return new Blob([u],{type:t})}
+async function reduz(f){
+ if(!f.type.startsWith('image/')||f.size<900*1024)return f;
+ try{const i=new Image();i.src=URL.createObjectURL(f);await i.decode();
+  const k=Math.min(1,2000/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+  return b&&b.size<f.size?new File([b],f.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch(e){return f}}
+async function gravarPartes(b64,diz){
+ const id=uid(),p=Math.max(1,Math.ceil(b64.length/PEDACO));
+ try{for(let i=0;i<p;i++){diz(Math.round(i/p*100));await fs.doc('anexos/'+id+'-'+i).set({d:b64.slice(i*PEDACO,(i+1)*PEDACO)})}}
+ catch(e){apagarPartes({id,p});throw e}
+ return{id,p}}
+function apagarPartes(a){mem.delete(a.id);for(let i=0;i<a.p;i++)fs.doc('anexos/'+a.id+'-'+i).delete().catch(()=>{})}
+async function lerPartes(a){let b='';for(let i=0;i<a.p;i++){const s=await fs.doc('anexos/'+a.id+'-'+i).get();if(!s.exists)throw{code:'falta'};b+=s.data().d}return b}
+async function ler(a){if(!mem.has(a.id))mem.set(a.id,deB64(await lerPartes(a),a.t));return mem.get(a.id)}
+function tirar(k){if(S.anx[k]){lixo.push(S.anx[k]);delete S.anx[k]}}
+/* envia o ficheiro primeiro; só depois o regista nos dados */
+async function juntar(f0,k,ainda,depois){
+ if(!podeGravar())return;
+ if(aEnviar)return alerta('Ainda estou a enviar o ficheiro anterior. Espera um pouco.');
+ const pdf=f0.type==='application/pdf'||/\.pdf$/i.test(f0.name);
+ if(!pdf&&!f0.type.startsWith('image/'))return alerta('Só aceito PDF ou fotografias.');
+ aEnviar=true;
+ try{alerta('A enviar…');const f=await reduz(f0);
+  if(f.size>MAXF)return alerta('Ficheiro demasiado grande (máximo 10 MB).');
+  if(Object.values(S.anx).reduce((t,a)=>t+a.s,0)+f.size>LIVRE)return alerta('O espaço gratuito está quase cheio. Tira ficheiros antigos.');
+  const x=await gravarPartes(await paraB64(f),n=>alerta('A enviar… '+n+'%'));
+  if(!ainda()||S.anx[k]){apagarPartes(x);return alerta('Este registo mudou entretanto. O ficheiro não foi guardado.')}
+  S.anx[k]={...x,n:f.name,t:pdf?'application/pdf':f.type,s:f.size};if(depois)depois();
+  $('#ver').hidden=true;save();draw();
+ }catch(e){alerta('Não consegui enviar o ficheiro. Verifica a internet e tenta de novo.')}
+ finally{aEnviar=false}}
+
+/* ---------- cópia de segurança ---------- */
+async function guardarCopia(){
+ if(!navigator.onLine)return alerta('Para guardar a cópia é preciso internet.');
+ const est=JSON.parse(ultimo),l=Object.values(est.anx),fich={};
+ try{for(let i=0;i<l.length;i++){alerta('A preparar a cópia… '+(i+1)+' de '+l.length);fich[l[i].id]=await lerPartes(l[i])}}
+ catch(e){return alerta('A cópia não foi feita: não consegui ler um dos ficheiros.')}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tipo:'rendas-copia',dia:HOJE,estado:est,ficheiros:fich})],{type:'application/json'}));
+ a.download='gestao-rendas-copia-'+HOJE+'.json';document.body.append(a);a.click();a.remove();
+ alerta('Cópia feita, com '+l.length+' ficheiros. Está nas Transferências. Tem dados pessoais: guarda-a em lugar seguro.')}
+let copia=null;
+async function abrirCopia(f){
+ try{const j=JSON.parse(await f.text()),e=j.estado;
+  if(j.tipo!=='rendas-copia'||!Array.isArray(e.esp)||e.esp.length!==4||!Array.isArray(e.pag)||!e.anx||Object.values(e.anx).some(a=>typeof j.ficheiros[a.id]!=='string'))throw 0;
+  copia=j;alerta('Esta cópia é de <b>'+esc(dt(String(j.dia)))+'</b> e tem '+e.pag.length+' pagamentos. Vai <b>substituir tudo</b> o que está agora na app.');
+  $('#verc').insertAdjacentHTML('beforeend','<button class="btn p" data-reporja="1">Substituir tudo</button>')}
+ catch(x){alerta('Este ficheiro não é uma cópia da Gestão de Rendas, ou está incompleto.')}}
+async function reporCopia(){
+ if(!copia||aEnviar||!podeGravar())return;const j=copia;copia=null;aEnviar=true;const novos=[];
+ try{const e=j.estado,ks=Object.keys(e.anx);
+  for(let i=0;i<ks.length;i++){const a=e.anx[ks[i]],x=await gravarPartes(j.ficheiros[a.id],()=>alerta('A repor… '+(i+1)+' de '+ks.length));novos.push(x);e.anx[ks[i]]={...a,...x}}
+  lixo.push(...Object.values(S.anx));S=e;normaliza();editP=null;$('#ver').hidden=true;save();draw()}
+ catch(e){novos.forEach(apagarPartes);alerta('Não consegui repor a cópia. Nada foi alterado.')}
+ finally{aEnviar=false}}
+function alerta(t){$('#verc').innerHTML='<p>'+t+'</p>';$('#ver').hidden=false}
+function anexos(p){return `<div class="docs">${[['c','Banco'],['r','Recibo']].map(([t,n])=>{const k=p.id+'-'+t,f=S.anx[k];
+ return `<div class="doc"><span>${n}</span>${f?`<span class="nome green">✓ ${esc(f.n)}</span><button class="btn" data-ver="${k}">Ver</button><button class="btn" data-tirar="${k}">Tirar</button>`:`<span class="nome mute">em falta</span><label class="btn">Juntar<input type="file" accept="image/*,application/pdf" data-anx="${k}"></label>`}</div>`}).join('')}</div>`}
+function contratos(e){const ks=Object.keys(S.anx).filter(k=>k.startsWith('ct.'+e.id+'.'));
+ return `<div class="docs">${ks.map(k=>`<div class="doc"><span>Contrato</span><span class="nome green">✓ ${esc(S.anx[k].n)}</span><button class="btn" data-ver="${k}">Ver</button><button class="btn" data-tirar="${k}">Tirar</button></div>`).join('')}
+ <div class="doc"><span>${ks.length?'':'Contrato'}</span><span class="nome mute">${ks.length?'':'em falta'}</span><label class="btn">Juntar PDF<input type="file" accept="application/pdf" data-contrato="${e.id}"></label></div></div>`}
+let msg=null;
+const mesesAte=()=>{const l=[];for(let m=INICIO;m<=add(HOJE.slice(0,7),1);m=add(m,1))l.push(m);return l};
+const excesso=e=>mesesAte().reduce((s,m)=>s+Math.max(0,pago(e,m)-renda(e,m)),0);
+function texto(e,t){const emFalta=mesesAte().filter(m=>HOJE>limite(e,m)&&estado(e,m).falta),mais=mesesAte().filter(m=>pago(e,m)>renda(e,m));
+ let c='[escreva aqui o assunto]';
+ if(t==='falta')c=emFalta.length?'Verifiquei que falta pagar a renda de '+emFalta.map(nm).join(', ')+', no total de '+eur(divida(e))+'. Pode confirmar, por favor, a data em que vai fazer a transferência?':'Neste momento não há rendas em atraso.';
+ if(t==='mais')c=mais.length?'Verifiquei que foram pagos '+eur(excesso(e))+' a mais, na renda de '+mais.map(nm).join(', ')+'. Vamos combinar como acertar este valor.':'Neste momento não há valores pagos a mais.';
+ return 'Bom dia,\n\nSobre o arrendamento ('+TIT[e.id]+(e.rua?', '+e.rua:'')+'):\n'+c+'\n\nObrigado.'}
+function mensagem(e){if(!e.inq)return'';
+ if(!msg||msg.id!==e.id)return `<div class="form"><button class="btn" data-msg="${e.id}">Mensagem ao arrendatário</button></div>`;
+ return `<div class="lin" style="margin-top:10px"><div class="form">${[['falta','Falta pagar'],['mais','Pagou a mais'],['outro','Outro assunto']].map(([t,n])=>`<button class="btn ${msg.t===t?'p':''}" data-msg="${e.id}" data-t="${t}">${n}</button>`).join('')}</div>
+ <textarea id="txt" rows="8" aria-label="Mensagem">${esc(texto(e,msg.t))}</textarea>
+ <div class="form"><button class="btn p" data-copmsg="1">Copiar mensagem</button><button class="btn" data-fechamsg="1">Fechar</button></div></div>`}
+function antigos(id){const ks=Object.keys(S.anx).filter(k=>k.startsWith('ant.'+id+'.')).sort().reverse();
+ return `<h2>Recibos antigos (até dez. 2026)</h2><div class="card">
+ ${ks.map(k=>`<div class="lin"><div class="row"><b>${nm(k.split('.')[2])}</b><span><button class="btn" data-ver="${k}">Ver</button> <button class="btn" data-tirar="${k}">Tirar</button></span></div><div class="mute" style="overflow-wrap:anywhere">${esc(S.anx[k].n)}</div></div>`).join('')||'<div class="mute">Ainda nenhum.</div>'}
+ <div class="form"><label>Mês do recibo<input type="month" id="antm" max="2026-12" value="2026-12"></label><label class="btn">Juntar ficheiro<input type="file" accept="image/*,application/pdf" data-antigo="${id}"></label></div></div>`}
+async function ver(k){
+ alerta('A abrir…');const a=S.anx[k];let f;
+ try{f=await ler(a)}catch(e){return alerta('Não consegui abrir o ficheiro. Verifica a internet.')}
+ const c=$('#verc');u=URL.createObjectURL(f);c.innerHTML='<p><b>'+esc(a.n)+'</b> <a class="btn" id="desc">Descarregar</a></p>';$('#desc').href=u;$('#desc').download=a.n;
+ if(f.type.startsWith('image/')){const i=new Image();i.alt=a.n;i.src=u;c.append(i);return}
+ try{if(!window.pdfjsLib)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';x.onload=ok;x.onerror=no;document.head.append(x)});
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+  for(let n=1;n<=d.numPages;n++){const pg=await d.getPage(n),vp=pg.getViewport({scale:1.6}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;c.append(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}
+ }catch(e){c.insertAdjacentHTML('beforeend','<p>O ficheiro está guardado, mas não consegui mostrar este PDF.</p>')}
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=v=>v.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+const dt=d=>d?d.split('-').reverse().join('/'):'por definir';
+const nm=m=>MESES[+m.slice(5)-1]+' de '+m.slice(0,4);
+function add(m,n){const d=new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1+n,1));return d.toISOString().slice(0,7)}
+function renda(e,m){let v=0;[...e.hist].sort((a,b)=>a.de.localeCompare(b.de)).forEach(h=>{if(h.de<=m)v=h.v});return v}
+function limite(e,m){return (e.antes?add(m,-1):m)+'-'+String(e.dia).padStart(2,'0')}
+const pags=(e,m)=>S.pag.filter(p=>p.e===e.id&&p.m===m);
+const pago=(e,m)=>pags(e,m).reduce((s,p)=>s+p.v,0);
+function estado(e,m){const due=renda(e,m),p=pago(e,m);
+ if(!due)return{t:'Sem renda',c:'mu',falta:0};
+ const falta=Math.max(0,due-p);
+ if(!falta)return{t:'Recebida',c:'ok',falta};
+ if(HOJE>limite(e,m))return{t:p?'Parcial, em atraso':'Em atraso',c:'bad',falta};
+ return{t:p?'Parcial':'Por receber',c:'warn',falta}}
+function divida(e){let s=0;const fim=add(HOJE.slice(0,7),1);
+ for(let m=INICIO;m<=fim;m=add(m,1))if(HOJE>limite(e,m))s+=estado(e,m).falta;return s}
+const esp=id=>S.esp.find(e=>e.id===id);
+const porPassar=()=>S.pag.filter(p=>!p.rec);
+const FR={b:'F',a:'F',c:'C',d:'D'};
+const TIT={b:'1.º Dto B - Fração F',a:'1.º Dto A - Fração F (Canto)',c:'Loja pequena - Fração C',d:'Loja grande - Fração D'};
+const nf=e=>esc(e.nome)+' · Fração '+FR[e.id];
+const tag=x=>`<span class="tag ${x.c}">${x.c==='bad'?'Atrasado':x.c==='ok'?'Pago':x.c==='warn'?'Por receber':'Sem renda'}</span>`;
+const tit=e=>`<span class="let">${FR[e.id]}</span><b>${TIT[e.id]}</b>`;
+const dias=d=>Math.round((Date.parse(d)-Date.parse(HOJE))/864e5);
+let pagar=null,sel='b';
+const CURTO={b:'Dto B',a:'Canto',c:'Loja peq.',d:'Loja gr.'};
+const SUB=['Frações','Rendas'];
+const emAtraso=e=>{const l=[];for(let m=INICIO;m<=add(HOJE.slice(0,7),1);m=add(m,1))if(HOJE>limite(e,m)&&estado(e,m).falta)l.push(MESES[+m.slice(5)-1].slice(0,3));return l.join(', ')};
+function pagamento(e,p){return `<div class="lin" style="margin-top:8px"><div class="row"><b>${eur(p.v)} · ${dt(p.data)}</b><span class="tag ${p.rec?'ok':'warn'}">${p.rec?'Recibo passado':'Recibo por passar'}</span></div>
+ ${anexos(p)}
+ <span id="t-${p.id}" style="white-space:pre-line" hidden>Inquilino: ${esc(e.inq)}
+NIF: ${esc(e.pessoas.map(p=>p.nif).filter(Boolean).join(' e '))||'por preencher'}
+Renda de: ${nm(p.m)}
+Valor recebido: ${eur(p.v)}
+Data do recebimento: ${dt(p.data)}</span>
+ ${p.rec?`<div class="form"><button class="btn" data-voltar="${p.id}">Marcar como por passar</button></div>`:`<div class="form"><button class="btn" data-copiar="${p.id}">Copiar dados</button><button class="btn p" data-passado="${p.id}">Já passei o recibo</button><button class="btn" data-apagar="${p.id}">Anular pagamento</button></div>
+ <div class="mute" style="margin-top:8px">No Portal, confirma em nome de quem estás. Antes do 1.º recibo, confirma as regras.</div>`}</div>`}
+const linhaRec=(p,t)=>`<div class="lin row"><span>${t}</span><button class="btn" data-ir="${p.id}">Abrir</button></div>`;
+function outros(e){const l=porPassar().filter(p=>p.e===e.id&&p.m!==mes);
+ return l.length?`<h2>Recibos por passar noutros meses</h2>${l.map(p=>linhaRec(p,nm(p.m)+' · <b>'+eur(p.v)+'</b>')).join('')}`:''}
+const CAMPOS=[['nome','Nome','text','👤'],['morada','Morada','text','🏠'],['tel','Telefone','tel','📞'],['email','Email','email','✉️'],['nif','NIF','text','NIF']];
+const IC={nome:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/>',morada:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',tel:'<path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2z"/>',email:'<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>',nif:'<path d="M3 5h18v14H3zM7 10h4M7 14h10"/>'};
+let editP=null;
+function normaliza(){S.anx=S.anx||{};S.esp.forEach(e=>{e.pessoas=e.pessoas||[]})}
+function campo([k,n],p){const v=p[k]||'';
+ const bt=v&&k==='tel'?`<a class="btn" href="tel:${esc(v.replace(/\s/g,''))}">Ligar</a>`:v&&k==='email'?`<a class="btn" href="mailto:${esc(v)}">Email</a>`:'';
+ return `<div class="dado"><svg viewBox="0 0 24 24" role="img" aria-label="${n}"><title>${n}</title>${IC[k]}</svg><span class="${v?'':'mute'}">${k==='nif'?'NIF ':''}${v?esc(v):(k==='nif'?'por preencher':n+' por preencher')}</span>${bt}</div>`}
+function pessoas(e){
+ if(editP&&editP.id===e.id)return `<div class="lin" style="margin-top:8px">${editP.l.map((p,i)=>`<div class="pessoa"><b>Arrendatário ${i+1}</b>${CAMPOS.map(([k,n,t])=>`<label>${n}<input type="${t}" data-p="${i}" data-k="${k}" value="${esc(p[k]||'')}"></label>`).join('')}</div>`).join('')}
+ <div class="form"><button class="btn p" data-guardap="1">Guardar</button><button class="btn" data-maisp="1">+ Outra pessoa</button><button class="btn" data-cancelap="1">Cancelar</button></div></div>`;
+ return `<div style="margin-top:8px">${(e.pessoas.length?e.pessoas:[{}]).map(p=>`<div class="lin">${CAMPOS.map(c=>campo(c,p)).join('')}</div>`).join('')}
+ <div class="form"><button class="btn" data-editp="${e.id}">Editar arrendatário</button></div></div>`}
+function lerP(){document.querySelectorAll('[data-p]').forEach(i=>editP.l[+i.dataset.p][i.dataset.k]=i.value.trim())}
+async function importar(f){let n=0;if(!podeGravar())return;
+ try{const j=JSON.parse(await f.text());if(j.tipo!=='rendas-arrendatarios')throw 0;
+  for(const [id,l] of Object.entries(j.fracoes)){const e=esp(id);if(!e||!Array.isArray(l))continue;
+   e.pessoas=l.map(p=>{const a=e.pessoas.find(x=>(p.nif&&x.nif===p.nif)||(p.nome&&x.nome===p.nome))||{},o={};
+    CAMPOS.forEach(([k])=>o[k]=String(p[k]||a[k]||''));n++;return o});
+   e.inq=e.pessoas.map(p=>p.nome).filter(Boolean).join(' e ')}
+  for(const [id,v] of Object.entries(j.ruas||{})){const e=esp(id);if(e)e.rua=String(v)}
+  /* rendas, prazos e avisos: só entram onde ainda não há renda, para não apagar o que já foi mudado na app */
+  for(const [id,x] of Object.entries(j.rendas||{})){const e=esp(id);if(!e||e.hist.length||!Array.isArray(x.hist))continue;
+   e.hist=x.hist.filter(h=>/^\d{4}-\d\d$/.test(h.de)&&h.v>0).map(h=>({de:h.de,v:+h.v}));e.dia=Math.min(28,Math.max(1,+x.dia||8));e.antes=!!x.antes;
+   if(/^\d{4}-\d\d-\d\d$/.test(x.aviso||''))e.aviso=x.aviso}
+  editP=null;save();draw();$('#impmsg').textContent='Importado: '+n+' pessoas.'}
+ catch(x){$('#impmsg').textContent='Este ficheiro não é o dos arrendatários.'}}
+const V={
+'Início'(){
+ const falta=S.esp.reduce((s,e)=>s+estado(e,mes).falta,0),dv=S.esp.reduce((s,e)=>s+divida(e),0),n=porPassar().length;
+ return `<div class="kpis">
+ <div class="card"><div class="l">Falta no mês</div><div class="v">${eur(falta)}</div></div>
+ <div class="card"><div class="l">Em atraso</div><div class="v ${dv?'red':''}">${eur(dv)}</div></div>
+ <div class="card"><div class="l">Recibos a passar</div><div class="v">${n}</div></div></div>
+ <div class="card">${S.esp.map(e=>{const d=divida(e),due=renda(e,mes);return `<div class="lin"><div class="row"><span>${tit(e)}</span>${tag(estado(e,mes))}</div>
+ <div class="mute">${due?eur(pago(e,mes))+' de '+eur(due):'Por arrendar'}${d?` · <span class="red">deve ${eur(d)} (${emAtraso(e)})</span>`:''}</div></div>`}).join('')}</div>
+ <h2>Recibos por passar</h2>
+ <div class="card">${porPassar().sort((a,b)=>a.m.localeCompare(b.m)).map(p=>linhaRec(p,tit(esp(p.e))+'<div class="mute">'+nm(p.m)+' · '+eur(p.v)+'</div>')).join('')||'<span class="green">Tudo passado.</span>'}</div>
+ <h2>Avisos de não renovação</h2>
+ <div class="card">${S.esp.filter(e=>e.aviso).sort((a,b)=>a.aviso.localeCompare(b.aviso)).map(e=>{const d=dias(e.aviso);
+  return `<div class="lin row"><span>${tit(e)}<div class="mute">até ${dt(e.aviso)}</div></span><span class="tag ${d<=60?'bad':d<=180?'warn':''}">${d<0?'Já passou':d+' dias'}</span></div>`}).join('')}</div>
+ ${HOJE<='2027-02-28'?'<div class="card"><b>Modelo 44</b> (rendas de 2026): entregar até 28/02/2027.</div>':''}`},
+'Frações'(){return [esp(sel)].map(e=>{const r=renda(e,HOJE.slice(0,7)<INICIO?INICIO:HOJE.slice(0,7));
+ return `<div class="card"><div class="row"><span>${tit(e)}</span>${r?`<b>${eur(r)}</b>`:'<span class="tag warn">Por arrendar</span>'}</div>
+ ${e.rua?`<div class="mute">📍 ${esc(e.rua)}</div>`:''}
+ ${e.inq?`<div class="mute">Paga até dia ${e.dia} ${e.antes?'do mês anterior':'do próprio mês'}</div>`:''}
+ ${pessoas(e)}
+ ${mensagem(e)}
+ ${contratos(e)}
+ <div class="form"><label>Avisar até<input type="date" value="${e.aviso}" data-aviso="${e.id}"></label><button class="btn" data-abrir="${e.id}">${aberto===e.id?'Fechar':'Editar renda'}</button></div>
+ ${aberto===e.id?`<h2>Histórico da renda</h2>${e.hist.map(h=>`<div class="mute">Desde ${nm(h.de)}: <b>${eur(h.v)}</b></div>`).join('')||'<div class="mute">Sem valores.</div>'}
+  <div class="form"><label>Nova renda<input type="number" id="nv" min="0" step="0.01"></label><label>Desde<input type="month" id="nde" min="${INICIO}" value="${add(HOJE.slice(0,7),1)}"></label><button class="btn p" data-renda="${e.id}">Acrescentar</button></div>
+  <div class="form"><label>Paga até ao dia<input type="number" min="1" max="28" value="${e.dia}" data-dia="${e.id}"></label><label>De que mês<select data-antes="${e.id}"><option value="">do próprio mês</option><option value="1" ${e.antes?'selected':''}>do mês anterior</option></select></label></div>`:''}</div>${antigos(e.id)}`}).join('')},
+'Rendas'(){return [esp(sel)].map(e=>{const x=estado(e,mes),due=renda(e,mes),dv=divida(e);
+ return `<div class="card"><div class="row"><span>${tit(e)}</span>${tag(x)}</div>
+ ${due?`<div class="mute">${eur(pago(e,mes))} de ${eur(due)} · até ${dt(limite(e,mes))}</div>`:'<div class="mute">Sem renda neste mês.</div>'}
+ ${dv?`<div class="mute red">Deve ${eur(dv)} (${emAtraso(e)})</div>`:''}
+ ${due&&pago(e,mes)>due?`<div class="mute green">Pagou ${eur(pago(e,mes)-due)} a mais</div>`:''}
+ ${pags(e,mes).map(p=>pagamento(e,p)).join('')}
+ ${x.falta?(pagar===e.id?`<div class="form"><label>Valor<input type="number" id="v-${e.id}" step="0.01" min="0.01" value="${x.falta}"></label><label>Data<input type="date" id="d-${e.id}" value="${HOJE}"></label><button class="btn p" data-receber="${e.id}">Guardar</button></div>`:`<div class="form"><button class="btn p" data-pagar="${e.id}">+ Pagamento</button></div>`):''}
+ ${outros(e)}</div>`}).join('')},
+'Resumo anual'(){
+ const ms=MESES.map((_,i)=>ano+'-'+String(i+1).padStart(2,'0'));
+ const tot=e=>ms.reduce((s,m)=>s+pago(e,m),0),num=v=>v?Math.round(v)+' €':'-';
+ return `<div class="row" style="margin-bottom:10px"><button class="btn" data-ano="-1">‹</button><b>${ano}</b><button class="btn" data-ano="1">›</button></div>
+ <div class="card"><table><tr><th>Mês</th>${S.esp.map(e=>`<th>${FR[e.id]}${e.id==='a'?' A':e.id==='b'?' B':''}</th>`).join('')}<th>Total</th></tr>
+ ${ms.map(m=>`<tr><td>${MESES[+m.slice(5)-1].slice(0,3)}</td>${S.esp.map(e=>`<td>${num(pago(e,m))}</td>`).join('')}<td><b>${num(S.esp.reduce((s,e)=>s+pago(e,m),0))}</b></td></tr>`).join('')}
+ <tr><td><b>Total</b></td>${S.esp.map(e=>`<td><b>${num(tot(e))}</b></td>`).join('')}<td><b>${num(S.esp.reduce((s,e)=>s+tot(e),0))}</b></td></tr></table></div>
+ <div class="mute">Pelo mês da renda. No IRS conta a data em que o dinheiro entrou.</div>`}
+};
+const PORTA={
+ 'a verificar':'<p>A ligar ao Firebase…</p><p class="mute">Se demorar, verifica a internet.</p>',
+ 'entrar':'<p>Entra com a tua conta Google.</p><button class="btn p" data-entrar="1">Entrar com Google</button>',
+ 'sem acesso':'<p><b>Esta conta não tem acesso.</b></p><button class="btn p" data-sair="1" data-certo="1">Entrar com outra conta</button>',
+ 'sem rede':'<p>Não consegui carregar a app. Verifica a internet e abre outra vez.</p>'};
+function draw(){
+ const ok=entrada==='ok';$('#nav').hidden=$('#mesnav').hidden=$('#pe').hidden=!ok;mostraLig();
+ if(!ok){$('#view').innerHTML='<div class="porta card">'+PORTA[entrada]+(erroEntrada?'<p class="red">'+esc(erroEntrada)+'</p>':'')+'</div>';return}
+ $('#quem').textContent=eu?eu.email:'';
+ $('#mestit').textContent=nm(mes);
+ $('#mesnav').style.visibility=tab==='Início'||tab==='Rendas'?'':'hidden';
+ const ic={'Início':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>','Frações':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM12 4v16M4 12h8"/></svg>','Rendas':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6a7 7 0 1 0 0 12M4 10h10M4 14h9"/></svg>','Resumo anual':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg>'};
+ $('#nav').innerHTML=Object.keys(V).map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${ic[k]}${k==='Resumo anual'?'Resumo':k}</button>`).join('');
+ const alvo=e=>tab==='Rendas'&&(divida(e)>0||porPassar().some(p=>p.e===e.id));
+ const subs=SUB.includes(tab)?`<div class="subs">${S.esp.map(e=>`<button data-sel="${e.id}" class="${e.id===sel?'on':''}" aria-pressed="${e.id===sel}"><b>${FR[e.id]}</b>${CURTO[e.id]}${alvo(e)?'<span class="ponto" title="Tem assuntos por tratar"></span>':''}</button>`).join('')}</div>`:'';
+ $('#view').innerHTML=subs+V[tab]();
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='fechar'){$('#ver').hidden=true;copia=null;return}
+ if(d.entrar){entrar();return}
+ if(d.copia){guardarCopia();return}
+ if(d.reporja){reporCopia();return}
+ if(d.ver){ver(d.ver);return}
+ if((d.tirar||d.apagar||d.sair)&&!b.dataset.certo){b.dataset.certo=1;b.textContent='Carrega outra vez para confirmar';return}
+ if(d.sair){sair();return}
+ if(d.tirar){tirar(d.tirar)}
+ else if(d.tab){editP=null;tab=d.tab}
+ else if(d.ir){const p=S.pag.find(p=>p.id===+d.ir);tab='Rendas';sel=p.e;mes=p.m;pagar=null}
+ else if(d.mes){const n=add(mes,+d.mes);if(n>=INICIO)mes=n;pagar=null}
+ else if(d.ano){ano=Math.max(2027,ano+ +d.ano)}
+ else if(d.sel){editP=null;sel=d.sel;pagar=null;msg=null;aberto=null}
+ else if(d.pagar){pagar=d.pagar}
+ else if(d.msg){msg={id:d.msg,t:d.t||(divida(esp(d.msg))?'falta':excesso(esp(d.msg))?'mais':'outro')}}
+ else if(d.fechamsg){msg=null}
+ else if(d.copmsg){const a=$('#txt'),sel=()=>{a.select();b.textContent='Selecionado: copia agora'};
+  try{navigator.clipboard.writeText(a.value).then(()=>b.textContent='Copiado',sel)}catch(e){sel()}
+  return}
+ else if(d.abrir){aberto=aberto===d.abrir?null:d.abrir}
+ else if(d.editp){const l=esp(d.editp).pessoas.map(p=>({...p}));editP={id:d.editp,l:l.length?l:[{}]}}
+ else if(d.maisp){lerP();editP.l.push({})}
+ else if(d.cancelap){editP=null}
+ else if(d.guardap){lerP();const e=esp(editP.id);e.pessoas=editP.l.filter(p=>CAMPOS.some(([k])=>p[k]));e.inq=e.pessoas.map(p=>p.nome).filter(Boolean).join(' e ');editP=null}
+ else if(d.renda){const v=+$('#nv').value,de=$('#nde').value;if(!(v>0)||!de)return;
+  const h=esp(d.renda).hist,i=h.findIndex(x=>x.de===de);if(i>=0)h[i].v=v;else h.push({de,v});h.sort((a,b)=>a.de.localeCompare(b.de))}
+ else if(d.receber){const id=d.receber,v=+$('#v-'+id).value,data=$('#d-'+id).value;if(!(v>0)||!data)return;
+  S.pag.push({id:S.nid++,e:id,m:mes,v,data,rec:false});pagar=null}
+ else if(d.apagar){tirar(d.apagar+'-c');tirar(d.apagar+'-r');S.pag=S.pag.filter(p=>p.id!==+d.apagar)}
+ else if(d.passado){S.pag.find(p=>p.id===+d.passado).rec=true}
+ else if(d.voltar){S.pag.find(p=>p.id===+d.voltar).rec=false}
+ else if(d.copiar){const t=$('#t-'+d.copiar);
+  const sel=()=>{t.hidden=false;getSelection().selectAllChildren(t);b.textContent='Selecionado: copia com Ctrl+C'};
+  try{navigator.clipboard.writeText(t.textContent).then(()=>b.textContent='Copiado',sel)}catch(e){sel()}
+  return}
+ else return;
+ save();draw();if(d.ir||d.tab)scrollTo(0,0);
+});
+document.addEventListener('change',ev=>{
+ const t=ev.target;
+ if(t.id==='reporc'){if(t.files[0])abrirCopia(t.files[0]);t.value='';return}
+ if(t.id==='imp'){if(t.files[0])importar(t.files[0]);t.value='';return}
+ if(t.dataset.anx){const k=t.dataset.anx,id=parseInt(k),p=()=>S.pag.find(p=>p.id===id);
+  if(t.files[0])juntar(t.files[0],k,p,()=>{if(k.endsWith('-r'))p().rec=true});return}
+ if(t.dataset.contrato){if(t.files[0])juntar(t.files[0],'ct.'+t.dataset.contrato+'.'+Date.now(),()=>true);return}
+ if(t.dataset.antigo){const m=$('#antm').value;
+  if(!m||m>'2026-12')return alerta('Escolhe um mês até dezembro de 2026.');
+  if(t.files[0])juntar(t.files[0],'ant.'+t.dataset.antigo+'.'+m+'.'+Date.now(),()=>true);return}
+ if(t.dataset.dia){esp(t.dataset.dia).dia=Math.min(28,Math.max(1,parseInt(t.value)||8))}
+ else if(t.dataset.antes!==undefined){esp(t.dataset.antes).antes=!!t.value}
+ else if(t.dataset.aviso){esp(t.dataset.aviso).aviso=t.value}
+ else return;
+ save();draw();
+});
+draw();ligar();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
