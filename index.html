@@ -75,6 +75,7 @@ textarea{width:100%;font:inherit;font-size:15px;color:inherit;background:var(--c
 a.btn{text-decoration:none;color:var(--ink)}
 .pessoa label{display:block;font-size:13px;color:var(--mute);margin-top:6px}.pessoa input{display:block;width:100%}
 [hidden]{display:none!important}
+.ant summary{cursor:pointer;font-weight:700;min-height:28px}.ant summary .tag{margin-left:8px}.ant>div{margin-top:12px}
 .porta{max-width:420px;margin:12vh auto 0;text-align:center}.porta .btn{font-size:16px;padding:10px 18px}
 #est{font-size:12px;color:var(--mute);font-weight:400;margin-left:8px}
 select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 8px;display:block}
@@ -96,7 +97,7 @@ select{background:var(--card);border:1px solid var(--line);border-radius:8px;pad
 <label class="btn">Importar dados<input type="file" accept=".json,application/json" id="imp"></label>
 <button class="btn" data-sair="1">Sair</button></div>
 <div id="impmsg" role="status"></div>
-<div style="margin-top:8px">v0.7.1</div></footer>
+<div style="margin-top:8px">v0.7.2</div></footer>
 <script>
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const INICIO='2027-01';
@@ -273,10 +274,12 @@ function mensagem(e){if(!e.inq)return'';
  return `<div class="lin" style="margin-top:10px"><div class="form">${[['falta','Falta pagar'],['mais','Pagou a mais'],['outro','Outro assunto']].map(([t,n])=>`<button class="btn ${msg.t===t?'p':''}" data-msg="${e.id}" data-t="${t}">${n}</button>`).join('')}</div>
  <textarea id="txt" rows="8" aria-label="Mensagem">${esc(texto(e,msg.t))}</textarea>
  <div class="form"><button class="btn p" data-copmsg="1">Copiar mensagem</button><button class="btn" data-fechamsg="1">Fechar</button></div></div>`}
+let antAberto=false;
+document.addEventListener('toggle',ev=>{if(ev.target.matches&&ev.target.matches('.ant'))antAberto=ev.target.open},true);
 function antigos(id){const ks=Object.keys(S.anx).filter(k=>k.startsWith('ant.'+id+'.')).sort().reverse();
- return `<h2>Recibos antigos (até dez. 2026)</h2><div class="card">
+ return `<details class="card ant" ${antAberto?'open':''}><summary>Recibos antigos (até dez. 2026)<span class="tag">${ks.length}</span></summary><div>
  ${ks.map(k=>`<div class="lin"><div class="row"><b>${nm(k.split('.')[2])}</b><span><button class="btn" data-ver="${k}">Ver</button> <button class="btn" data-tirar="${k}">Tirar</button></span></div><div class="mute" style="overflow-wrap:anywhere">${esc(S.anx[k].n)}</div></div>`).join('')||'<div class="mute">Ainda nenhum.</div>'}
- <div class="form"><label>Mês do recibo<input type="month" id="antm" max="2026-12" value="2026-12"></label><label class="btn">Juntar ficheiro<input type="file" accept="image/*,application/pdf" data-antigo="${id}"></label></div></div>`}
+ <div class="form"><label>Mês do recibo<input type="month" id="antm" max="2026-12" value="2026-12"></label><label class="btn">Juntar ficheiro<input type="file" accept="image/*,application/pdf" data-antigo="${id}"></label></div></div></details>`}
 async function ver(k){
  alerta('A abrir…');const a=S.anx[k];let f;
  try{f=await ler(a)}catch(e){return alerta('Não consegui abrir o ficheiro. Verifica a internet.')}
@@ -380,7 +383,7 @@ const V={
  <div class="form"><label>Avisar até<input type="date" value="${e.aviso}" data-aviso="${e.id}"></label><button class="btn" data-abrir="${e.id}">${aberto===e.id?'Fechar':'Editar renda'}</button></div>
  ${aberto===e.id?`<h2>Histórico da renda</h2>${e.hist.map(h=>`<div class="mute">Desde ${nm(h.de)}: <b>${eur(h.v)}</b></div>`).join('')||'<div class="mute">Sem valores.</div>'}
   <div class="form"><label>Nova renda<input type="number" id="nv" min="0" step="0.01"></label><label>Desde<input type="month" id="nde" min="${INICIO}" value="${add(HOJE.slice(0,7),1)}"></label><button class="btn p" data-renda="${e.id}">Acrescentar</button></div>
-  <div class="form"><label>Paga até ao dia<input type="number" min="1" max="28" value="${e.dia}" data-dia="${e.id}"></label><label>De que mês<select data-antes="${e.id}"><option value="">do próprio mês</option><option value="1" ${e.antes?'selected':''}>do mês anterior</option></select></label></div>`:''}</div>${antigos(e.id)}`}).join('')},
+  <div class="form"><label>Paga até ao dia<input type="number" min="1" max="28" value="${e.dia}" data-dia="${e.id}"></label><label>De que mês<select data-antes="${e.id}"><option value="">do próprio mês</option><option value="1" ${e.antes?'selected':''}>do mês anterior</option></select></label></div>`:''}</div>`}).join('')},
 'Rendas'(){return [esp(sel)].map(e=>{const x=estado(e,mes),due=renda(e,mes),dv=divida(e);
  return `<div class="card"><div class="row"><span>${tit(e)}</span>${tag(x)}</div>
  ${due?`<div class="mute">${eur(pago(e,mes))} de ${eur(due)} · até ${dt(limite(e,mes))}</div>`:'<div class="mute">Sem renda neste mês.</div>'}
@@ -388,7 +391,7 @@ const V={
  ${due&&pago(e,mes)>due?`<div class="mute green">Pagou ${eur(pago(e,mes)-due)} a mais</div>`:''}
  ${pags(e,mes).map(p=>pagamento(e,p)).join('')}
  ${x.falta?(pagar===e.id?`<div class="form"><label>Valor<input type="number" id="v-${e.id}" step="0.01" min="0.01" value="${x.falta}"></label><label>Data<input type="date" id="d-${e.id}" value="${HOJE}"></label><button class="btn p" data-receber="${e.id}">Guardar</button></div>`:`<div class="form"><button class="btn p" data-pagar="${e.id}">+ Pagamento</button></div>`):''}
- ${outros(e)}</div>`}).join('')},
+ ${outros(e)}</div>${antigos(e.id)}`}).join('')},
 'Resumo anual'(){
  const ms=MESES.map((_,i)=>ano+'-'+String(i+1).padStart(2,'0'));
  const tot=e=>ms.reduce((s,m)=>s+pago(e,m),0),num=v=>v?Math.round(v)+' €':'-';
