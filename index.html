@@ -56,13 +56,13 @@ td:first-child,th:first-child{text-align:left}
 footer{max-width:900px;margin:0 auto;padding:10px 16px 30px;color:var(--mute);font-size:13px}
 textarea{width:100%;font:inherit;font-size:15px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px}
 .subs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
-.subs button{position:relative;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 2px;cursor:pointer;font-size:12px;color:var(--mute);line-height:1.3;min-width:0}
-.subs b{display:block;font-size:17px}
+.subs button{position:relative;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);line-height:1.3;min-width:0}
 .subs button.on{background:var(--acc);border-color:var(--acc);color:var(--card)}
 .ponto{position:absolute;top:5px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--red)}
 #ver{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px;z-index:9}
 #ver img,#ver canvas{max-width:100%;display:block;margin:12px auto}
 @media (max-width:640px){
+ .subs{grid-template-columns:1fr 1fr}
  nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:4px}
  nav button{border:0;border-radius:10px;padding:5px 0;font-size:12px}
  nav svg{display:block;width:22px;height:22px;margin:0 auto 3px}
@@ -96,12 +96,12 @@ select{background:var(--card);border:1px solid var(--line);border-radius:8px;pad
 <label class="btn">Importar dados<input type="file" accept=".json,application/json" id="imp"></label>
 <button class="btn" data-sair="1">Sair</button></div>
 <div id="impmsg" role="status"></div>
-<div style="margin-top:8px">v0.7</div></footer>
+<div style="margin-top:8px">v0.7.1</div></footer>
 <script>
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const INICIO='2027-01';
 /* Estado vazio. Os dados verdadeiros nunca estão neste ficheiro: ficam só no Firebase. */
-const vazio=()=>({esp:[['b','1.º Dto B'],['a','1.º Dto A (Canto)'],['c','Loja pequena'],['d','Loja grande']].map(([id,nome])=>({id,nome,inq:'',dia:8,antes:false,hist:[],aviso:'',pessoas:[]})),pag:[],nid:1,anx:{}});
+const vazio=()=>({esp:[['b','1.º Dtº B'],['a','1.º Dtº A (Canto)'],['c','Loja pequena'],['d','Loja grande']].map(([id,nome])=>({id,nome,inq:'',dia:8,antes:false,hist:[],aviso:'',pessoas:[]})),pag:[],nid:1,anx:{}});
 const diaHoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let S=vazio(),HOJE=diaHoje();
 let tab='Início',mes=HOJE.slice(0,7)<INICIO?INICIO:HOJE.slice(0,7),ano=Math.max(2027,+HOJE.slice(0,4)),aberto=null;
@@ -309,13 +309,12 @@ function divida(e){let s=0;const fim=add(HOJE.slice(0,7),1);
 const esp=id=>S.esp.find(e=>e.id===id);
 const porPassar=()=>S.pag.filter(p=>!p.rec);
 const FR={b:'F',a:'F',c:'C',d:'D'};
-const TIT={b:'1.º Dto B - Fração F',a:'1.º Dto A - Fração F (Canto)',c:'Loja pequena - Fração C',d:'Loja grande - Fração D'};
+const TIT={b:'1.º Dtº B - Fração F',a:'1.º Dtº A - Fração F (Canto)',c:'Loja pequena - Fração C',d:'Loja grande - Fração D'};
 const nf=e=>esc(e.nome)+' · Fração '+FR[e.id];
 const tag=x=>`<span class="tag ${x.c}">${x.c==='bad'?'Atrasado':x.c==='ok'?'Pago':x.c==='warn'?'Por receber':'Sem renda'}</span>`;
 const tit=e=>`<span class="let">${FR[e.id]}</span><b>${TIT[e.id]}</b>`;
 const dias=d=>Math.round((Date.parse(d)-Date.parse(HOJE))/864e5);
 let pagar=null,sel='b';
-const CURTO={b:'Dto B',a:'Canto',c:'Loja peq.',d:'Loja gr.'};
 const SUB=['Frações','Rendas'];
 const emAtraso=e=>{const l=[];for(let m=INICIO;m<=add(HOJE.slice(0,7),1);m=add(m,1))if(HOJE>limite(e,m)&&estado(e,m).falta)l.push(MESES[+m.slice(5)-1].slice(0,3));return l.join(', ')};
 function pagamento(e,p){return `<div class="lin" style="margin-top:8px"><div class="row"><b>${eur(p.v)} · ${dt(p.data)}</b><span class="tag ${p.rec?'ok':'warn'}">${p.rec?'Recibo passado':'Recibo por passar'}</span></div>
@@ -413,7 +412,7 @@ function draw(){
  const ic={'Início':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>','Frações':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM12 4v16M4 12h8"/></svg>','Rendas':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6a7 7 0 1 0 0 12M4 10h10M4 14h9"/></svg>','Resumo anual':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg>'};
  $('#nav').innerHTML=Object.keys(V).map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${ic[k]}${k==='Resumo anual'?'Resumo':k}</button>`).join('');
  const alvo=e=>tab==='Rendas'&&(divida(e)>0||porPassar().some(p=>p.e===e.id));
- const subs=SUB.includes(tab)?`<div class="subs">${S.esp.map(e=>`<button data-sel="${e.id}" class="${e.id===sel?'on':''}" aria-pressed="${e.id===sel}"><b>${FR[e.id]}</b>${CURTO[e.id]}${alvo(e)?'<span class="ponto" title="Tem assuntos por tratar"></span>':''}</button>`).join('')}</div>`:'';
+ const subs=SUB.includes(tab)?`<div class="subs">${S.esp.map(e=>`<button data-sel="${e.id}" class="${e.id===sel?'on':''}" aria-pressed="${e.id===sel}">${TIT[e.id]}${alvo(e)?'<span class="ponto" title="Tem assuntos por tratar"></span>':''}</button>`).join('')}</div>`:'';
  $('#view').innerHTML=subs+V[tab]();
 }
 document.addEventListener('click',ev=>{
